@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="sepia">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tofan — Biblioteca Philosophica Integrat</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: ['class', '[data-theme="dark"]'],
+            theme: {
+                extend: {
+                    colors: {
+                        sepia: { bg: '#F4ECD8', card: '#EAE0C8', text: '#433422', border: '#D8CBB5' },
+                        light: { bg: '#FDFBF7', card: '#FFFFFF', text: '#1A1A1A', border: '#E5E7EB' },
+                        dark: { bg: '#121416', card: '#1A1D20', text: '#E2E8F0', border: '#2D3748' },
+                        accent: '#6B2D39',
+                        olive: '#5A6B5C'
+                    },
+                    fontFamily: {
+                        serif: ['Lora', 'serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { transition: background-color 0.3s, color 0.3s; }
+        [data-theme="sepia"] { background-color: #F4ECD8; color: #433422; }
+        [data-theme="light"] { background-color: #FDFBF7; color: #1A1A1A; }
+        [data-theme="dark"] { background-color: #121416; color: #E2E8F0; }
+        
+        .card-theme { transition: background-color 0.3s, border-color 0.3s; }
+        [data-theme="sepia"] .card-theme { background-color: #EAE0C8; border-color: #D8CBB5; }
+        [data-theme="light"] .card-theme { background-color: #FFFFFF; border-color: #E5E7EB; }
+        [data-theme="dark"] .card-theme { background-color: #1A1D20; border-color: #2D3748; }
+
+        ::selection { background-color: rgba(107, 45, 57, 0.25); }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <header class="border-b card-theme sticky top-0 z-40 backdrop-blur-md bg-opacity-90">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="font-serif text-2xl font-semibold tracking-wider text-accent">Tofan</span>
+                <span class="text-xs tracking-widest uppercase opacity-60 hidden sm:inline">| Ensilopedia & Perpustakaan Digital Filsafat</span>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <button onclick="openSchemaModal()" class="text-xs px-3 py-1.5 rounded border border-current opacity-80 hover:opacity-100 transition">
+                    💻 Skema SQL
+                </button>
+                <div class="flex border rounded-lg p-1 card-theme text-xs">
+                    <button onclick="setTheme('light')" class="px-2 py-1 rounded hover:bg-black/5 dark:hover:bg-white/5">Light</button>
+                    <button onclick="setTheme('sepia')" class="px-2 py-1 rounded hover:bg-black/5 dark:hover:bg-white/5 font-medium">Sepia</button>
+                    <button onclick="setTheme('dark')" class="px-2 py-1 rounded hover:bg-black/5 dark:hover:bg-white/5">Dark</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        <section class="card-theme border rounded-xl p-6 sm:p-8 relative overflow-hidden shadow-sm">
+            <div class="absolute -right-4 -bottom-4 text-9xl font-serif opacity-5 select-none text-accent">“</div>
+            <div class="max-w-3xl space-y-3 relative z-10">
+                <span class="text-xs font-semibold tracking-widest uppercase text-olive">Kutipan Hari Ini</span>
+                <blockquote id="quote-text" class="font-serif text-xl sm:text-2xl italic leading-relaxed">
+                    "Hidup yang tidak diperiksa adalah hidup yang tidak layak dipimpin."
+                </blockquote>
+                <p id="quote-author" class="text-sm font-medium opacity-80">— Socrates, <em>Apologi</em></p>
+            </div>
+        </section>
+
+        <section class="space-y-4">
+            <div class="flex flex-col md:flex-row gap-4 justify-between items-center">
+                <div class="relative w-full md:w-96">
+                    <input type="text" id="search-input" oninput="filterBooks()" placeholder="Cari filsuf, bab, atau judul..." 
+                        class="w-full px-4 py-2.5 rounded-lg border card-theme focus:outline-none focus:ring-2 focus:ring-accent/50 text-sm">
+                </div>
+
+                <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                    <select id="category-filter" onchange="filterBooks()" class="px-3 py-2 rounded-lg border card-theme text-xs focus:outline-none">
+                        <option value="all">Semua Cabang Filsafat</option>
+                        <option value="Stoikisme">Stoikisme</option>
+                        <option value="Logika Formal">Logika Formal & Epistemologi</option>
+                        <option value="Eksistensialisme">Eksistensialisme</option>
+                        <option value="Filsafat Budi">Filsafat Budi</option>
+                        <option value="Etika">Etika & Moral</option>
+                        <option value="Filsafat Politik">Filsafat Politik</option>
+                    </select>
+
+                    <select id="difficulty-filter" onchange="filterBooks()" class="px-3 py-2 rounded-lg border card-theme text-xs focus:outline-none">
+                        <option value="all">Semua Tingkat Kesulitan</option>
+                        <option value="Pemula">Pemula</option>
+                        <option value="Menengah">Menengah</option>
+                        <option value="Lanjutan">Lanjutan</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="font-serif text-xl font-semibold mb-4">Koleksi Teks Komprehensif (Minimal 5 Bab per Buku) (<span id="book-count">0</span>)</h2>
+            <div id="book-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+    </main>
+
+    <!-- Interactive Reader Modal -->
+    <div id="reader-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-4">
+        <div class="card-theme border w-full max-w-6xl h-[92vh] rounded-xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="p-4 border-b flex justify-between items-center card-theme">
+                <div>
+                    <h3 id="reader-title" class="font-serif font-semibold text-lg">Judul Buku</h3>
+                    <p id="reader-author" class="text-xs opacity-75">Penulis</p>
+                </div>
+                <button onclick="closeReader()" class="px-3 py-1.5 text-xs font-bold border rounded card-theme hover:opacity-100 opacity-80">✕ Tutup Teks</button>
+            </div>
+
+            <div class="flex-grow flex flex-col md:flex-row overflow-hidden">
+                <div class="flex-grow p-6 sm:p-12 overflow-y-auto space-y-6 font-serif leading-relaxed text-base sm:text-lg select-text" id="reader-content">
+                    <!-- Dynamic Full Text Content -->
+                </div>
+
+                <div class="w-full md:w-80 border-t md:border-t-0 md:border-l card-theme p-4 flex flex-col h-64 md:h-auto">
+                    <h4 class="font-serif font-semibold text-sm mb-3">Catatan Pinggir Saya (<span id="note-count">0</span>)</h4>
+                    <div id="notes-list" class="flex-grow overflow-y-auto space-y-3 text-xs font-sans">
+                        <p class="opacity-50 italic">Belum ada catatan. Sorot/blok teks untuk menambahkan catatan pinggir.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SQL Schema Modal -->
+    <div id="schema-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="card-theme border w-full max-w-3xl max-h-[85vh] rounded-xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="p-4 border-b flex justify-between items-center card-theme">
+                <h3 class="font-serif font-semibold text-base">Skema PostgreSQL Database</h3>
+                <button onclick="closeSchemaModal()" class="text-sm font-bold opacity-70 hover:opacity-100">✕ Tutup</button>
+            </div>
+            <div class="p-4 overflow-y-auto font-mono text-xs bg-black/90 text-green-400 leading-relaxed">
+<pre>
+-- Tabel Kategori & Cabang Filsafat
+CREATE TABLE categories (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    description TEXT
+);
+
+-- Tabel Buku Utama
+CREATE TABLE books (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title VARCHAR(255) NOT NULL,
+    author VARCHAR(100) NOT NULL,
+    category_id INT REFERENCES categories(id),
+    difficulty_level VARCHAR(20) CHECK (difficulty_level IN ('Pemula', 'Menengah', 'Lanjutan')),
+    description TEXT,
+    cover_image TEXT
+);
+
+-- Tabel Struktur Bab Komprehensif
+CREATE TABLE book_chapters (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    book_id UUID REFERENCES books(id) ON DELETE CASCADE,
+    chapter_number INT NOT NULL,
+    chapter_title VARCHAR(255) NOT NULL,
+    content TEXT NOT NULL
+);
+
+-- Tabel Anotasi & Catatan Pinggir
+CREATE TABLE annotations (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    book_id UUID REFERENCES books(id) ON DELETE CASCADE,
+    selected_text TEXT NOT NULL,
+    user_note TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const books = [
+            {
+                id: '1',
+                title: 'Meditations (Buku I - V Lengkap)',
+                author: 'Marcus Aurelius',
+                category: 'Stoikisme',
+                difficulty: 'Pemula',
+                image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRk0UlPP9zwzixZR2VrTakmkCtujZ9ToMxzidaTpXmARA&s=10',
+                desc: 'Panduan lengkap introspeksi kaisar Romawi mencakup 5 Bab: Rasa Syukur, Tugas Rasional, Mortalitas, Alam, dan Keteguhan Batin.',
+                content: `
+                    <div class="p-4 bg-accent/10 border-l-4 border-accent text-xs font-sans mb-6 rounded-r">
+                        💡 <strong>Petunjuk Interactive Reader:</strong> Blok/sorot bagian teks mana saja untuk menambahkan <strong>Catatan Pinggir (Annotation)</strong>.
+                    </div>
+                    <h2 class="text-3xl font-bold font-serif mb-6 text-accent">Meditations: Teks Kajian Komprehensif</h2>
+                    
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab I: Utang Rasa Syukur dan Keteladanan</h3>
+                    <p class="mb-4">Dari kakekku Verus, aku mempelajari watak yang baik dan kebebasan dari kemarahan. Dari reputasi dan kenangan tentang ayahku, aku mewarisi rasa malu dan keberanian yang jantan. Dari ibuku, aku belajar rasa bakti, kemurahan hati, dan ketidakmampuan untuk membayangkan tindakan jahat, serta kesederhanaan dalam pola hidup yang jauh dari kemewahan orang kaya.</p>
+                    <p class="mb-4">Dari Rusticus, aku mendapatkan gagasan bahwa karakterku membutuhkan pembentukan dan disiplin moral. Dialah yang mengajariku untuk tidak tergiur oleh sofisteri, tidak menulis risalah spekulatif, dan tidak berpura-pura menjadi pahlawan ascetik demi pamer. Dari Apollonius, aku belajar tentang kebebasan berkehendak dan keteguhan hati yang tidak goyah oleh kebetulan nasib.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab II: Menghadapi Pikiran Buruk dan Menjalankan Kewajiban</h3>
+                    <p class="mb-4">Ketika engkau bangun di pagi hari, katakan pada dirimu sendiri: Orang-orang yang akan kuhadapi hari ini adalah orang-orang yang suka mencampuri urusan orang lain, tidak berterima kasih, arogan, tidak jujur, cemburu, dan tidak ramah. Mereka seperti itu karena mereka tidak dapat membedakan mana yang baik dan mana yang jahat. Namun aku, yang telah melihat hakikat kebaikan bahwa ia indah, serta hakikat kejahatan bahwa ia hina, tidak dapat disakiti oleh siapa pun dari mereka.</p>
+                    <p class="mb-4">Apapun diriku ini, ia tidak lain adalah seonggok daging, sedikit napas kehidupan, dan bagian yang memerintah (rasio). Abaikan daging itu: darah, tulang-tulang, dan rajutan urat syaraf. Perhatikan bagian napas: hanya angin yang terus berubah, dihembuskan dan dihirup kembali. Maka tinggal bagian ketiga: bagian yang memerintah. Jangan biarkan bagian ini terus terhamba oleh dorongan egois.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab III: Mortalitas dan Keterbatasan Waktu</h3>
+                    <p class="mb-4">Kita tidak hanya harus memperhitungkan bahwa kehidupan terus berkurang setiap hari dan bagian yang tersisa semakin sedikit, tetapi kita juga harus mengingat bahwa kapasitas akal untuk memahami hal-hal ilahi dan manusiawi dapat padam sebelum napas berhenti. Jika seseorang memasuki masa pikun, fungsi tubuhnya mungkin masih berlanjut, tetapi daya kritis untuk mengevaluasi kewajiban moral akan hilang terlebih dahulu.</p>
+                    <p class="mb-4">Hippocrates melatih dirinya menyembuhkan banyak penyakit, namun ia sendiri akhirnya jatuh sakit dan meninggal. Alexander Agung dan Julius Caesar membumihaluskan banyak kota, namun akhirnya mereka sendiri harus meninggalkan kehidupan ini. Maafkanlah dunia dan tetaplah teguh pada prinsipmu sendiri.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab IV: Tempat Perlindungan Batin (Citadel Inner)</h3>
+                    <p class="mb-4">Orang-orang mencari tempat peristirahatan bagi diri mereka sendiri: di pedesaan, di tepi pantai, atau di pegunungan. Namun, tidak ada tempat yang lebih tenang dan bebas dari gangguan daripada jiwa seseorang sendiri. Berikan dirimu tempat perlindungan batin ini secara teratur dan perbarui dirimu.</p>
+                    <p class="mb-4">Dunia adalah perubahan; kehidupan adalah keyakinan. Jika kecerdasan adalah milik bersama kita semua, maka akal yang menjadikan kita mahluk rasional juga milik bersama. Maka hukum yang memerintah kita adalah satu, dan kita adalah warga dari satu jagat raya yang sama.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab V: Bangun Pagi dan Bekerja Sesuai Kodrat Alam</h3>
+                    <p class="mb-4">Di pagi hari ketika engkau merasa enggan untuk bangun, sediakan pemikiran ini di dalam pikiranmu: "Aku bangun untuk melakukan pekerjaan seorang manusia." Mengapa aku harus mengeluh jika aku pergi untuk melakukan apa yang menjadi tujuan keberadaanku dan alasan aku dihadirkan ke dunia ini?</p>
+                    <p class="mb-4">Apakah aku diciptakan hanya untuk berbaring di bawah selimut dan menjaga diriku tetap hangat? "Tetapi ini jauh lebih menyenangkan," katamu. Apakah engkau ada untuk merasakan kesenangan semata, bukan untuk bertindak dan berupaya? Lihatlah tanaman, burung, semut, laba-laba, dan lebah; mereka semua menjalankan tugasnya masing-masing untuk menata kosmos. Tidakkah engkau mau menjalankan kewajibanmu sebagai manusia?</p>
+                `
+            },
+            {
+                id: '2',
+                title: 'Existentialism is a Humanism (5 Analisis Utama)',
+                author: 'Jean-Paul Sartre',
+                category: 'Eksistensialisme',
+                difficulty: 'Pemula',
+                image: 'https://merdekakreasi.co.id/wp-content/uploads/2022/08/Buku-Ajar-Filsafat-Umum.jpg',
+                desc: 'Manifesto lengkap 5 Bab mencakup: Esensi vs Eksistensi, Tanggung Jawab Radikal, Angst (Kecemasan), Keputusan Tanpa Patokan, dan Humanisme Eksistensial.',
+                content: `
+                    <h2 class="text-3xl font-bold font-serif mb-6 text-accent">Existentialism is a Humanism</h2>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab I: Eksistensi Mendahului Esensi</h3>
+                    <p class="mb-4">Ketika kita mempertimbangkan barang buatan, misalnya sebuah pemotong kertas, benda tersebut telah dibuat oleh seorang pengrajin yang terinspirasi oleh sebuah konsep. Pengrajin tahu apa yang ia buat sebelum ia membuatnya. Maka pemotong kertas memiliki esensi yang mendahului eksistensinya.</p>
+                    <p class="mb-4">Namun, eksistensialisme ateis menyatakan bahwa jika Tuhan tidak ada, setidaknya ada satu mahluk yang eksistensinya mendahului esensinya—sebuah mahluk yang ada sebelum ia dapat didefinisikan oleh konsep apa pun. Mahluk itu adalah manusia. Manusia pertama-tama ada, hadir di dunia, dan baru setelah itu mendefinisikan dirinya sendiri.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab II: Tanggung Jawab Radikal Bagi Umat Manusia</h3>
+                    <p class="mb-4">Jika eksistensi benar-benar mendahului esensi, manusia bertanggung jawab penuh atas siapa dirinya. Langkah pertama eksistensialisme adalah menimpakan seluruh beban keberadaan secara langsung ke pundak manusia itu sendiri.</p>
+                    <p class="mb-4">Ketika kita memilih bagi diri kita sendiri, kita tidak hanya memilih nilai pribadi, tetapi kita membentuk gambaran tentang bagaimana manusia seharusnya. Dalam memilih tindakan kita, kita sedang mengesahkan nilai dari pilihan tersebut bagi seluruh dunia.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab III: Kecemasan (Angst) dan Kebebasan Mutlak</h3>
+                    <p class="mb-4">Kaum eksistensialis secara terbuka menyatakan bahwa manusia berada dalam kondisi kecemasan (angst). Ini bukan kecemasan neurotik, melainkan kesadaran akan tanggung jawab total dan langsung tanpa penjamin luar.</p>
+                    <p class="mb-4">Manusia dihukum untuk bebas. Dihukum karena ia tidak menciptakan dirinya sendiri, namun bebas karena sekali dilemparkan ke dalam dunia, ia bertanggung jawab atas semua tindakan yang dilakukannya.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab IV: Dilema Pilihan dan Ketiadaan Moral Universal</h3>
+                    <p class="mb-4">Sartre menceritakan kisah muridnya pada masa Perang Dunia II yang bingung memilih antara tetap tinggal merawat ibunya yang tua atau pergi bergabung dengan Perlawanan Prancis melawan Nazi. Tidak ada etika sekuler atau kitab suci yang bisa memberikan jawaban pasti.</p>
+                    <p class="mb-4">Nilai dari tindakan itu baru tercipta setelah tindakan itu dipilih dan dilaksanakan. Tidak ada tumpuan eksternal; manusia harus membuat keputusannya sendiri secara otentik.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab V: Humanisme Eksistensial</h3>
+                    <p class="mb-4">Eksistensialisme bukanlah bentuk pesimisme atau quietisme. Ia adalah doktrin tindakan dan komitmen. Manusia tidak lain adalah rangkaian dari tindakan-tindakannya, dan totalitas dari hubungannya dengan orang lain.</p>
+                    <p class="mb-4">Ini adalah humanisme karena mengingatkan manusia bahwa tidak ada pembuat undang-undang selain dirinya sendiri, dan dalam keterasingannya, ia harus merealisasikan martabat kemanusiaannya melalui proyek-proyek nyata.</p>
+                `
+            },
+            {
+                id: '3',
+                title: 'The Problems of Philosophy (5 Bab Kajian Utuh)',
+                author: 'Bertrand Russell',
+                category: 'Filsafat Budi',
+                difficulty: 'Lanjutan',
+                image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbTj7yZmJ4D_nMdUFwOlhpeH5g2AwLx-ocFTeK01ccfoLeNYhIDUiAu7s&s=10',
+                desc: 'Eksplorasi epistemologis 5 Bab: Penampakan & Realitas, Keberadaan Materi, Induksi, Pengetahuan A Priori, dan Batasan Pengetahuan.',
+                content: `
+                    <h2 class="text-3xl font-bold font-serif mb-6 text-accent">The Problems of Philosophy</h2>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab I: Penampakan dan Realitas</h3>
+                    <p class="mb-4">Apakah ada pengetahuan di dunia ini yang begitu pasti sehingga tidak ada orang rasional yang dapat meragukannya? Dalam kehidupan sehari-hari, kita menerima begitu saja banyak hal yang setelah diteliti ternyata sangat penuh dengan kontradiksi.</p>
+                    <p class="mb-4">Mari kita amati meja ini. Bagi penglihatan, meja itu berwarna cokelat. Namun pemantulan cahaya membuatnya tampak putih berkilau di beberapa bagian. Warna itu tampak berbeda bagi setiap orang dari sudut pandang berbeda. Pengalaman langsung kita hanyalah <em>sense-data</em> (data-indrawi), bukan objek itu sendiri.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab II: Keberadaan Benda Fisik</h3>
+                    <p class="mb-4">Jika data-indrawi adalah satu-satunya hal yang langsung diberikan kepada kita, bagaimana kita bisa tahu bahwa ada benda-benda fisik independen yang menjadi penyebabnya?</p>
+                    <p class="mb-4">Skeptisisme radikal dapat meragukan segalanya, namun hipotesis bahwa ada benda-benda fisik yang independen jauh lebih sederhana dan mampu menjelaskan kelanjutan pengalaman instingtif kita secara konsisten.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab III: Masalah Induksi</h3>
+                    <p class="mb-4">Mengapa kita meyakini bahwa matahari akan terbit esok hari? Pengalaman masa lalu menunjukkan bahwa hal itu selalu terjadi, tetapi apakah ada jaminan logis bahwa masa depan harus selalu meniru masa lalu?</p>
+                    <p class="mb-4">Prinsip induksi tidak dapat dibuktikan hanya melalui pengalaman tanpa terjebak dalam penalaran memutar (circular reasoning). Namun tanpa induksi, seluruh sains dan sains sehari-hari akan runtuh.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab IV: Pengetahuan A Priori</h3>
+                    <p class="mb-4">Beberapa kebenaran, seperti matematika dasar (2 + 2 = 4) atau prinsip-prinsip logika formal, tidak didasarkan pada verifikasi pengalaman empiris berulang. Pengetahuan ini bersifat <em>a priori</em>.</p>
+                    <p class="mb-4">Pengetahuan <em>a priori</em> berhubungan dengan relasi antar-gagasan universal (universals), bukan sekadar entitas fisik tertentu di dalam ruang dan waktu.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab V: Batasan dan Nilai Filsafat</h3>
+                    <p class="mb-4">Nilai filsafat tidak terletak pada jawaban pasti yang dihasilkannya, melainkan pada pertanyaan-pertanyaan yang diajukan. Filsafat membebaskan pikiran kita dari kukung dogmatisme dan tradisi prasangka.</p>
+                    <p class="mb-4">Melalui perenungan keagungan kosmos yang dipikirkan tanpa batasan egois, pikiran manusia dipertajam dan diperluas menuju kebebasan intelektual sejati.</p>
+                `
+            },
+            {
+                id: '4',
+                title: 'An Introduction to Formal Logic (5 Sistem Argumen)',
+                author: 'Peter Smith',
+                category: 'Logika Formal',
+                difficulty: 'Menengah',
+                image: 'https://media.istockphoto.com/id/1217329642/id/foto/aristoteles-di-black.jpg?s=612x612&w=0&k=20&c=e1vkiUEc22BI9WITXPdppwUCKL3asJG3a1FR-PRsRBE=',
+                desc: 'Buku teks logika 5 Bab: Struktural Argumen, Validitas vs Kebenaran, Logika Proposisional, Tabel Kebenaran, dan Silogisme.',
+                content: `
+                    <h2 class="text-3xl font-bold font-serif mb-6 text-accent">An Introduction to Formal Logic</h2>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab 1: Struktur Argumen Deduktif</h3>
+                    <p class="mb-4">Logika adalah studi tentang metode untuk membedakan penalaran yang valid dari yang tidak valid. Sebuah argumen terdiri dari sekumpulan premis yang mendukung satu kesimpulan mutlak.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab 2: Membedakan Validitas dan Kebenaran Empiris</h3>
+                    <p class="mb-4">Validitas adalah properti dari bentuk argumen, sedangkan kebenaran adalah properti dari pernyataan/premis. Argumen bisa valid secara formal meskipun premis-premisnya bernilai salah secara faktual.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab 3: Logika Proposisional dan Operator Logika</h3>
+                    <p class="mb-4">Menganalisis kalimat kompleks menggunakan konjungsi (DAN), disjungsi (ATAU), negasi (TIDAK), dan implikasi material (JIKA... MAKA...). Simbolisasi memungkinkan analisis bentuk murni murni tanpa terdistraksi konten.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab 4: Metode Tabel Kebenaran (Truth Tables)</h3>
+                    <p class="mb-4">Konstruksi tabel kebenaran sistematis untuk mengevaluasi apakah sebuah proposisi merupakan tautologi, kontradiksi, atau kontingensi, serta menguji validitas argumen secara mekanis.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab 5: Silogisme Kategori dan Sesat Pikir (Fallacies)</h3>
+                    <p class="mb-4">Pemeriksaan bentuk-bentuk silogisme kategoris klasik Aristotelian beserta identifikasi kesalahan logika informal (fallacies) yang sering muncul dalam debat sehari-hari.</p>
+                `
+            },
+            {
+                id: '5',
+                title: 'Enchiridion: Panduan Hidup Stoik (5 Bab Lengkap)',
+                author: 'Epictetus',
+                category: 'Stoikisme',
+                difficulty: 'Pemula',
+                image: 'https://images.unsplash.com/photo-1506880018603-83d5b814b5a6?w=600&auto=format&fit=crop&q=80',
+                desc: 'Buku panduan praktis 5 Bab: Dikotomi Kendali, Manajemen Ekspektasi, Mengendalikan Keinginan, Menghadapi Penghinaan, dan Konsistensi Praktik.',
+                content: `
+                    <h2 class="text-3xl font-bold font-serif mb-6 text-accent">Enchiridion: Panduan Hidup Epictetus</h2>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab I: Prinsip Utama Dikotomi Kendali</h3>
+                    <p class="mb-4">Ada hal-hal yang berada di bawah kendali kita (pikiran, dorongan, keinginan) dan hal-hal yang berada di luar kendali kita (tubuh, harta, reputasi). Membedakannya adalah kunci ketenangan jiwa.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab II: Mengelola Persepsi dan Penilaian</h3>
+                    <p class="mb-4">Manusia tidak terganggu oleh peristiwa itu sendiri, melainkan oleh pandangan atau opini yang mereka bentuk tentang peristiwa tersebut. Kematian tidak mengerikan; persepsi kita tentang kematianlah yang menjadikannya mengerikan.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab III: Keinginan dan Keengganan</h3>
+                    <p class="mb-4">Jika engkau hanya membenci hal-hal di luar kendalimu, engkau pasti akan jatuh ke dalam penderitaan. Sesuaikan keinginanmu dengan kenyataan alamiah agar engkau tidak pernah kecewa.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab IV: Menghadapi Celaan dan Penghinaan Orang Lain</h3>
+                    <p class="mb-4">Ingatlah bahwa orang yang mencelamu tidak memiliki kekuatan untuk menyakitimu kecuali engkau mengizinkan dirimu merasa tersakiti. Pikirkan bahwa pandangan mereka lahir dari ketidakpahaman mereka sendiri.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab V: Menjadi Filsuf Praktis Bukan Sekadar Teoretikus</h3>
+                    <p class="mb-4">Jangan menceritakan prinsip-prinsip filsafatmu kepada orang awam, tunjukkanlah melalui tindakan nyata. Kambing tidak memuntahkan rumput untuk membuktikan kepada gembala berapa banyak yang dimakannya, melainkan mencernanya dan menghasilkan wol serta susu.</p>
+                `
+            },
+            {
+                id: '6',
+                title: 'Nicomachean Ethics (Buku I - V Utuh)',
+                author: 'Aristoteles',
+                category: 'Etika',
+                difficulty: 'Menengah',
+                image: 'https://images.unsplash.com/photo-1461360370896-922624d12aa1?w=600&auto=format&fit=crop&q=80',
+                desc: 'Karya fundamental etika virtut dalam 5 Bab: Eudaimonia, Keutamaan Moral, Kesukarelaan, Doktrin Jalan Tengah (Mesotes), dan Keadilan.',
+                content: `
+                    <h2 class="text-3xl font-bold font-serif mb-6 text-accent">Nicomachean Ethics</h2>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Buku I: Kebaikan Tertinggi (Eudaimonia)</h3>
+                    <p class="mb-4">Setiap tindakan manusia bertujuan pada suatu kebaikan. Kebahagiaan sejati (Eudaimonia) adalah kebaikan tertinggi yang dicari demi dirinya sendiri, yaitu aktivitas jiwa yang sesuai dengan keutamaan sempurna sepanjang hidup.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Buku II: Keutamaan Moral dan Kebiasaan</h3>
+                    <p class="mb-4">Keutamaan moral tidak timbul secara alamiah, melainkan dibentuk melalui kebiasaan (habituation). Kita menjadi adil dengan melakukan tindakan-tindakan adil.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Buku III: Tindakan Sukarela dan Tanggung Jawab Moral</h3>
+                    <p class="mb-4">Pujian dan celaan hanya berlaku untuk tindakan yang dilakukan secara sukarela (voluntary). Tindakan di bawah paksaan atau akibat ketidaktahuan yang tidak disengaja memiliki derajat kebebasan yang berbeda.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Buku IV: Doktrin Jalan Tengah (The Golden Mean)</h3>
+                    <p class="mb-4">Keutamaan adalah karakter yang berada di tengah-tengah antara dua cacat: kelebihan (excess) dan kekurangan (deficiency). Contohnya keberanian berada di antara nekat dan penakut.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Buku V: Keadilan Distributif dan Korektif</h3>
+                    <p class="mb-4">Analisis tentang keadilan sebagai keutamaan tertinggi dalam tatanan masyarakat, mencakup keadilan distributif (pembagian sumber daya secara proporsional) dan keadilan korektif (pemulihan keseimbangan hukum).</p>
+                `
+            },
+            {
+                id: '7',
+                title: 'Republik: Dialog Utama Plato (5 Bab Utama)',
+                author: 'Plato',
+                category: 'Logika Formal',
+                difficulty: 'Menengah',
+                image: 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=600&auto=format&fit=crop&q=80',
+                desc: 'Diskusi metafisika dan politik dalam 5 Bab: Keadilan, Negara Ideal, Jiwa Manusia, Allegori Gua, dan Kritik Seni.',
+                content: `
+                    <h2 class="text-3xl font-bold font-serif mb-6 text-accent">Republik Plato</h2>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab I: Pengertian Keadilan (Debat Socrates dan Thrasymachus)</h3>
+                    <p class="mb-4">Thrasymachus menyatakan bahwa keadilan hanyalah "kepentingan dari yang lebih kuat". Socrates menyanggah dengan menunjukkan bahwa penguasa sejati bertindak untuk kebaikan rakyatnya, bukan untuk kepentingannya sendiri.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab II: Konstruksi Negara Ideal (Kallipolis)</h3>
+                    <p class="mb-4">Membangun model negara ideal secara konseptual yang terdiri dari tiga kelas: Pengrajin/Pekerja, Prajurit Pelindung, dan Raja Filsuf (Philosopher Kings).</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab III: Triparite Soul (Tiga Bagian Jiwa)</h3>
+                    <p class="mb-4">Jiwa manusia mencerminkan struktur negara: Rasional (Nus), Semangat/Keberanian (Thumos), dan Nafsu Keinginan (Epithumetikon). Keadilan individu tercapai saat rasio memimpin kedua bagian lainnya.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab IV: Allegori Gua dan Dunia Ide (Forms)</h3>
+                    <p class="mb-4">Perumpamaan manusia terikat dalam gua yang hanya melihat bayangan, dan proses pembebasannya menuju dunia luar untuk melihat Matahari (Ide Kebaikan Mutlak).</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab V: Degradasi Negara dan Jiwa</h3>
+                    <p class="mb-4">Analisis tentang bagaimana negara ideal membusuk secara bertahap menjadi Timokrasi, Oligarki, Demokrasi, dan akhirnya Tirani yang paling merusak.</p>
+                `
+            },
+            {
+                id: '8',
+                title: 'Beyond Good and Evil (5 Bagian Kritik)',
+                author: 'Friedrich Nietzsche',
+                category: 'Eksistensialisme',
+                difficulty: 'Lanjutan',
+                image: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600&auto=format&fit=crop&q=80',
+                desc: 'Dekonstruksi filsafat dalam 5 Bab: Prasangka Filsuf, Jiwa Bebas, Prasangka Moral, Kehendak Berkuasa, dan Keutamaan Manusia Unggul.',
+                content: `
+                    <h2 class="text-3xl font-bold font-serif mb-6 text-accent">Beyond Good and Evil</h2>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab I: Tentang Prasangka Para Filsuf</h3>
+                    <p class="mb-4">Sebagian besar pemikiran filosofis adalah dorongan insting moral yang terselubung. Pencarian kebenaran mutlak adalah ilusi; yang ada adalah interpretasi perspektif.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab II: Jiwa yang Bebas (Free Spirit)</h3>
+                    <p class="mb-4">Pemikir bebas melampaui ikatan dogmatis agama, tradisi, dan konformitas massa. Mereka tidak takut pada ketidakpastian dan keraguan.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab III: Sejarah Alami Moralitas</h3>
+                    <p class="mb-4">Perbedaan antara Moralitas Tuan (Master Morality) yang menghargai kekuatan dan kebangsawan, dengan Moralitas Budak (Slave Morality) yang lahir dari resentimen (dendam batin).</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab IV: Kehendak untuk Berkuasa (Will to Power)</h3>
+                    <p class="mb-4">Hakikat paling mendasar dari kehidupan bukanlah sekadar bertahan hidup, melainkan dorongan untuk mengekspresikan, memperluas, dan melampaui kekuatan diri.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab V: Apakah yang Unggul Itu?</h3>
+                    <p class="mb-4">Karakteristik manusia yang menetapkan nilainya sendiri, memiliki kesendirian yang mulia, dan siap menanggung beban tanggung jawab penciptaan nilai baru.</p>
+                `
+            },
+            {
+                id: '9',
+                title: 'Critique of Pure Reason (5 Bagian Transendental)',
+                author: 'Immanuel Kant',
+                category: 'Filsafat Budi',
+                difficulty: 'Lanjutan',
+                image: 'https://images.unsplash.com/photo-1476275466078-4007374efbbe?w=600&auto=format&fit=crop&q=80',
+                desc: 'Masterpiece epistemologi 5 Bab: Estetika Transendental, Analitik Kategorik, Dialektika Antinomi, Fenomena vs Noumena, dan Metode.',
+                content: `
+                    <h2 class="text-3xl font-bold font-serif mb-6 text-accent">Critique of Pure Reason</h2>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab I: Estetika Transendental (Ruang dan Waktu)</h3>
+                    <p class="mb-4">Ruang dan waktu bukanlah properti objektif dari benda pada dirinya sendiri, melainkan bentuk murni dari intuisi sensori manusia <em>a priori</em>.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab II: Analitik Transendental (Kategori Akal)</h3>
+                    <p class="mb-4">Pemahaman kita menggunakan 12 kategori pemikiran bawaan (seperti kausalitas, substansi, kuantitas) untuk menyusun data empiris menjadi pengalaman yang teratur.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab III: Fenomena versus Noumena</h3>
+                    <p class="mb-4">Kita hanya dapat mengetahui fenomena (dunia sebagaimana ia tampak bagi kita), sedangkan noumena (benda pada dirinya sendiri / thing-in-itself) tidak dapat dijangkau oleh rasio murni.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab IV: Dialektika Transendental (Antinomi Rasio)</h3>
+                    <p class="mb-4">Ketika rasio murni mencoba melampaui batas pengalaman empiris untuk membuktikan Jiwa, Alam Semesta Semesta, atau Tuhan, ia jatuh ke dalam ilusi dan kontradiksi (antinomi).</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab V: Doktrin Transendental tentang Metode</h3>
+                    <p class="mb-4">Garis panduan untuk membatasi penggunaan rasio murni agar ilmu filsafat dapat berjalan di atas jalan sains yang pasti tanpa terjebak dalam metafisika spekulatif.</p>
+                `
+            },
+            {
+                id: '10',
+                title: 'Two Treatises of Government (5 Bab Utama)',
+                author: 'John Locke',
+                category: 'Filsafat Politik',
+                difficulty: 'Menengah',
+                image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600&auto=format&fit=crop&q=80',
+                desc: 'Landasan politik modern 5 Bab: Keadaan Alamiah, Hak Kepemilikan, Masyarakat Sipil, Batas Kekuasaan, dan Hak Perlawanan.',
+                content: `
+                    <h2 class="text-3xl font-bold font-serif mb-6 text-accent">Two Treatises of Government</h2>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab I: Keadaan Alamiah dan Hukum Alam</h3>
+                    <p class="mb-4">Keadaan alamiah adalah kondisi kebebasan dan kesetaraan penuh, yang diatur oleh Hukum Alam rasional bahwa tidak ada orang yang boleh merugikan hak hidup dan kebebasan orang lain.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab II: Teori Kepemilikan Pribadi (Property)</h3>
+                    <p class="mb-4">Seseorang memperoleh hak milik atas sumber daya alam dengan cara mencampurkan kerja (labor) pribadinya pada benda tersebut.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab III: Pembentukan Masyarakat Sipil dan Kontrak Sosial</h3>
+                    <p class="mb-4">Manusia meninggalkan keadaan alamiah dan sepakat membentuk pemerintah demi perlindungan hak milik, kebebasan, dan jiwa mereka yang lebih aman.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab IV: Pemisahan Kekuasaan Legislatif dan Eksekutif</h3>
+                    <p class="mb-4">Kekuasaan pemerintah harus dibatasi dan dibagi untuk mencegah tirani: Kekuasaan Legislatif sebagai pembuat hukum tertinggi dan Eksekutif sebagai pelaksana.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab V: Hak Perlawanan dan Pembubaran Pemerintah</h3>
+                    <p class="mb-4">Jika pemerintah melanggar kepercayaan (trust) dan merampas hak-hak dasar rakyat, rakyat berhak secara sah untuk merubah atau menggulingkan pemerintah tersebut.</p>
+                `
+            },
+            {
+                id: '11',
+                title: 'Utilitarianisme (5 Bab Pemikiran Utuh)',
+                author: 'John Stuart Mill',
+                category: 'Etika',
+                difficulty: 'Pemula',
+                image: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?w=600&auto=format&fit=crop&q=80',
+                desc: 'Kajian lengkap etika kemanfaatan 5 Bab: Pengantar, Definisi Utilitas, Sanksi Moral, Pembuktian Prinsip, dan Hubungan Keadilan.',
+                content: `
+                    <h2 class="text-3xl font-bold font-serif mb-6 text-accent">Utilitarianisme</h2>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab I: Komentar Umum Etika</h3>
+                    <p class="mb-4">Lambatnya kemajuan dalam etika disebabkan oleh ketiadaan kriteria utama yang disepakati tentang mana tindakan yang benar dan salah.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab II: Apakah Utilitarianisme Itu?</h3>
+                    <p class="mb-4">Penjelasan Prinsip Kebahagiaan Terbesar (Greatest Happiness Principle) dan pembedaan penting antara kesenangan kualitas tinggi (intelektual) dan kualitas rendah (fisik).</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab III: Sanksi Utamanya (Mengapa Kita Mentaati Moral)</h3>
+                    <p class="mb-4">Pemeriksaan terhadap sanksi eksternal (penghargaan/hukuman sosial) dan sanksi internal (suara hati dan rasa simpati sosial manusia).</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab IV: Jenis Pembuktian bagi Prinsip Utilitas</h3>
+                    <p class="mb-4">Satu-satunya bukti bahwa sesuatu dapat diinginkan adalah bahwa orang-orang benar-benar menginginkannya. Kebahagiaan adalah satu-satunya tujuan akhir tindakan.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab V: Hubungan antara Keadilan dan Utilitas</h3>
+                    <p class="mb-4">Menjelaskan bahwa perasaan keadilan tidak bertentangan dengan utilitas, melainkan keadilan adalah bagian terpenting dari kebahagiaan sosial kolektif.</p>
+                `
+            },
+            {
+                id: '12',
+                title: 'Leviathan (5 Bab Teori Negara)',
+                author: 'Thomas Hobbes',
+                category: 'Filsafat Politik',
+                difficulty: 'Lanjutan',
+                image: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&auto=format&fit=crop&q=80',
+                desc: 'Karya politik klasik 5 Bab: Manusia & Sensasi, Keadaan Perang, Hukum Alam, Kontrak Kedaulatan, dan Kekuasaan Mutlak Leviathan.',
+                content: `
+                    <h2 class="text-3xl font-bold font-serif mb-6 text-accent">Leviathan</h2>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab I: Tentang Sensasi dan Imajinasi Manusia</h3>
+                    <p class="mb-4">Semua pemikiran manusia berasal dari pergerakan organ indra yang dipicu oleh objek luar (pendekatan materialis mekanistis).</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab II: Keadaan Alamiah (Kondisi Perang Perennial)</h3>
+                    <p class="mb-4">Tanpa kekuasaan bersama, manusia berada dalam kondisi perang semua melawan semua (<em>Bellum omnium contra omnes</em>), di mana hidup terasa miskin, brutal, dan singkat.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab III: Hukum Alam Pertama dan Kedua</h3>
+                    <p class="mb-4">Hukum Alam menuntut manusia untuk mencari perdamaian, dan siap menyerahkan sebagian hak kebebasan liarnya demi keamanan bersama.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab IV: Kontrak Sosial dan Pembentukan Kedaulatan</h3>
+                    <p class="mb-4">Individu menyerahkan hak memerintah diri mereka kepada satu orang atau majelis (Sovereign/Leviathan) melalui kontrak sosial demi menjamin ketertiban.</p>
+
+                    <h3 class="text-xl font-bold font-serif mt-8 mb-3 text-accent border-b pb-2">Bab V: Hak-Hak Penguasa Mutlak (The Sovereign)</h3>
+                    <p class="mb-4">Kekuasaan penguasa Leviathan bersifat mutlak dan tidak dapat dibagi-bagi, karena pembagian kekuasaan hanya akan membawa masyarakat kembali ke perang saudara.</p>
+                `
+            }
+        ];
+
+        let annotations = [];
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+        }
+
+        function renderBooks(data) {
+            const grid = document.getElementById('book-grid');
+            document.getElementById('book-count').innerText = data.length;
+            grid.innerHTML = '';
+
+            if (data.length === 0) {
+                grid.innerHTML = `<p class="col-span-full opacity-60 text-center py-8 text-sm">Tidak ada buku yang sesuai dengan filter.</p>`;
+                return;
+            }
+
+            data.forEach(book => {
+                const diffColor = book.difficulty === 'Pemula' ? 'bg-green-100 text-green-800' :
+                                  book.difficulty === 'Menengah' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800';
+                
+                const card = document.createElement('div');
+                card.className = 'card-theme border rounded-xl overflow-hidden flex flex-col justify-between hover:shadow-lg transition group';
+                card.innerHTML = `
+                    <div>
+                        <div class="h-48 overflow-hidden relative">
+                            <img src="${book.image}" alt="${book.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                            <span class="absolute top-3 right-3 text-[10px] px-2 py-0.5 rounded font-semibold ${diffColor} shadow-sm">${book.difficulty}</span>
+                        </div>
+                        <div class="p-5 space-y-2">
+                            <span class="text-[10px] font-semibold tracking-wider uppercase opacity-70">${book.category}</span>
+                            <h3 class="font-serif font-semibold text-lg leading-snug">${book.title}</h3>
+                            <p class="text-xs font-medium opacity-80">oleh ${book.author}</p>
+                            <p class="text-xs opacity-70 leading-relaxed line-clamp-3">${book.desc}</p>
+                        </div>
+                    </div>
+                    <div class="p-5 pt-0">
+                        <button onclick="openReader('${book.id}')" class="w-full py-2.5 bg-accent text-white rounded-lg text-xs font-medium hover:opacity-90 transition shadow-sm">
+                            📖 Baca Teks Lengkap (5 Bab)
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterBooks() {
+            const searchVal = document.getElementById('search-input').value.toLowerCase();
+            const categoryVal = document.getElementById('category-filter').value;
+            const difficultyVal = document.getElementById('difficulty-filter').value;
+
+            const filtered = books.filter(book => {
+                const matchesSearch = book.title.toLowerCase().includes(searchVal) || 
+                                      book.author.toLowerCase().includes(searchVal) ||
+                                      book.category.toLowerCase().includes(searchVal);
+                const matchesCategory = categoryVal === 'all' || book.category === categoryVal;
+                const matchesDifficulty = difficultyVal === 'all' || book.difficulty === difficultyVal;
+
+                return matchesSearch && matchesCategory && matchesDifficulty;
+            });
+
+            renderBooks(filtered);
+        }
+
+        function openReader(id) {
+            const book = books.find(b => b.id === id);
+            if(!book) return;
+
+            document.getElementById('reader-title').innerText = book.title;
+            document.getElementById('reader-author').innerText = `oleh ${book.author}`;
+            document.getElementById('reader-content').innerHTML = book.content;
+            document.getElementById('reader-modal').classList.remove('hidden');
+        }
+
+        function closeReader() {
+            document.getElementById('reader-modal').classList.add('hidden');
+        }
+
+        // Interactive Margin Notes / Annotations
+        document.getElementById('reader-content').addEventListener('mouseup', function() {
+            const selection = window.getSelection();
+            const selectedText = selection.toString().trim();
+
+            if (selectedText.length > 3) {
+                const notePrompt = prompt(`Tambahkan Catatan Pinggir untuk teks terpolarisasi:\n"${selectedText}"`);
+                if (notePrompt !== null) {
+                    annotations.push({
+                        text: selectedText,
+                        note: notePrompt || 'Tanpa catatan tambahan.'
+                    });
+                    renderNotes();
+                }
+                selection.removeAllRanges();
+            }
+        });
+
+        function renderNotes() {
+            const container = document.getElementById('notes-list');
+            document.getElementById('note-count').innerText = annotations.length;
+            container.innerHTML = '';
+
+            annotations.forEach((item) => {
+                const noteEl = document.createElement('div');
+                noteEl.className = 'p-2.5 rounded border card-theme space-y-1 shadow-sm';
+                noteEl.innerHTML = `
+                    <p class="italic border-l-2 border-accent pl-2 opacity-80">"${item.text}"</p>
+                    <p class="font-medium text-accent">📝 ${item.note}</p>
+                `;
+                container.appendChild(noteEl);
+            });
+        }
+
+        function openSchemaModal() {
+            document.getElementById('schema-modal').classList.remove('hidden');
+        }
+
+        function closeSchemaModal() {
+            document.getElementById('schema-modal').classList.add('hidden');
+        }
+
+        // Init App
+        renderBooks(books);
+    </script>
+</body>
+</html>
